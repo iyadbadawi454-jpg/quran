@@ -1,4 +1,4 @@
-const V = 'quran-shell-v4';
+const V = 'quran-shell-v5';
 const SHELL = [
   './', 'index.html', 'assets/app.css', 'assets/app.js', 'assets/adhan.js',
   'data/surahs.json', 'data/reciters.json', 'data/cities.json',

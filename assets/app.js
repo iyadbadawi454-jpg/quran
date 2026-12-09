@@ -332,7 +332,7 @@ function prayerData() {
     const coords = new adhan.Coordinates(city.la, city.lo);
     const params = adhan.CalculationMethod[city.m] ? adhan.CalculationMethod[city.m]() : adhan.CalculationMethod.MuslimWorldLeague();
     const t = new adhan.PrayerTimes(coords, new Date(), params);
-    return { city: city, t: t, next: t.nextPrayer(), at: t.nextPrayer() === 'none' ? null : t.timeForPrayer(t.nextPrayer()) };
+    return { city: city, t: t, next: t.nextPrayer(), at: t.nextPrayer() === 'none' ? null : t.timeForPrayer(t.nextPrayer()), qibla: adhan.Qibla(coords) };
   } catch (e) { return null; }
 }
 const P_NAMES = { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
@@ -532,6 +532,7 @@ function renderPrayer() {
     '<div class="ph-count" id="pcount">' + countdownText(pd.at) + '</div></div>' +
     '<div class="plist">' + order.map(k =>
       '<div class="prow ' + (k === pd.next ? 'next' : '') + '"><span class="pr-n">' + P_NAMES[k] + '</span><span class="pr-t">' + clock(pd.t[k]) + '</span></div>').join('') +
+    '<div class="prow"><span class="pr-n">اتجاه القبلة</span><span class="pr-t">' + ar(Math.round(pd.qibla)) + '° من الشمال</span></div>' +
     '</div>' +
     '<div class="sec" style="margin-top:22px"><div class="sec-head"><h2>المدينة</h2></div>' +
     '<select class="city-select" id="citySel">' + S.cities.map((c, i) =>
