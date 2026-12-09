@@ -453,10 +453,10 @@ function reciterFamilies(r) {
 function riwayaLabel(name) { return name.replace(/\s*-.*$/, '').replace(/\s+/g, ' ').trim(); }
 
 function reciterSub(r) {
-  const fams = reciterFamilies(r);
-  const bits = [];
-  bits.push(fams.join('، '));
-  if (r.m.length > 1) bits.push(ar(r.m.length) + ' روايات');
+  const labs = [];
+  r.m.forEach(m => { const l = riwayaLabel(m.name); if (labs.indexOf(l) < 0) labs.push(l); });
+  const bits = [labs.slice(0, 2).join('، ') + (labs.length > 2 ? ' …' : '')];
+  if (r.m.length > 1) bits.push(ar(r.m.length) + ' نسخة');
   const cov = r.m.find(m => m.s.length === 114) || r.m[0];
   bits.push(cov.s.length === 114 ? '١١٤ سورة' : ar(cov.s.length) + ' سورة');
   return bits.join(' · ');
