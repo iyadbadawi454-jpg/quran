@@ -64,6 +64,7 @@ const S = {
   ayEls: null,
   scrollToAy: null,
   filter: 'all',
+  rif: 'all',
   q: ''
 };
 
@@ -389,7 +390,7 @@ function renderHome() {
     '</div></section>' +
     '<section class="sec"><div class="sec-head"><h2>السور</h2><button data-act="tab" data-tab="surahs">١١٤ سورة</button></div>' +
     '<div class="list">' + rows + '</div></section>' +
-    '<div class="foot">التلاوات من mp3quran.net · النص القرآني بالرسم العثماني<br>يعمل من المتصفح دون تثبيت</div>' +
+    '<div class="foot">التلاوات من mp3quran.net · النص القرآني بالرسم العثماني</div>' +
     '</main>';
   startPTimer();
 }
@@ -436,27 +437,70 @@ function renderSurahs() {
   });
 }
 
+function riwayaFamily(name) {
+  if (/حفص/.test(name)) return 'حفص';
+  if (/ورش/.test(name)) return 'ورش';
+  if (/قالون/.test(name)) return 'قالون';
+  if (/الدوري/.test(name)) return 'الدوري';
+  if (/شعبة/.test(name)) return 'شعبة';
+  return 'أخرى';
+}
+function reciterFamilies(r) {
+  const set = [];
+  r.m.forEach(m => { const f = riwayaFamily(m.name); if (set.indexOf(f) < 0) set.push(f); });
+  return set;
+}
+function riwayaLabel(name) { return name.replace(/\s*-.*$/, '').replace(/\s+/g, ' ').trim(); }
+
+function reciterSub(r) {
+  const fams = reciterFamilies(r);
+  const bits = [];
+  bits.push(fams.join('، '));
+  if (r.m.length > 1) bits.push(ar(r.m.length) + ' روايات');
+  const cov = r.m.find(m => m.s.length === 114) || r.m[0];
+  bits.push(cov.s.length === 114 ? '١١٤ سورة' : ar(cov.s.length) + ' سورة');
+  return bits.join(' · ');
+}
+
+function filterReciterRows() {
+  const inp = $('#rq');
+  const q = inp ? normAr(inp.value) : '';
+  let shown = 0;
+  $$('#rlist .row').forEach(r => {
+    const okName = !q || normAr(r.dataset.name || '').includes(q);
+    const okFam = !S.rif || S.rif === 'all' || (r.dataset.fams || '').split(' ').indexOf(S.rif) >= 0;
+    const on = okName && okFam;
+    r.style.display = on ? '' : 'none';
+    if (on) shown++;
+  });
+  const empty = $('#rEmpty');
+  if (empty) empty.style.display = shown ? 'none' : 'block';
+}
+
 function renderReciters() {
   document.title = 'القرّاء — القرآن الكريم';
-  const q = normAr(S.q);
-  const list = S.reciters.filter(r => !q || normAr(r.name).includes(q));
+  const fams = ['all', 'حفص', 'ورش', 'قالون', 'الدوري', 'شعبة', 'أخرى'];
+  const count = f => S.reciters.filter(r => f === 'all' || reciterFamilies(r).indexOf(f) >= 0).length;
   $('#app').innerHTML = topbar('القرّاء') + '<main class="wrap appear">' +
     '<div class="search">' + IC.search + '<input id="rq" type="search" placeholder="ابحث عن قارئ" value="' + S.q.replace(/"/g, '') + '" autocomplete="off"></div>' +
-    '<div class="list" id="rlist">' + (list.length ? list.map(r =>
-      '<div class="row ' + (r.id === S.reciterId ? 'playing' : '') + '" role="button" tabindex="0" data-act="pick-rid" data-id="' + r.id + '">' +
+    '<div class="chips">' + fams.map(f =>
+      '<button class="chip ' + (S.rif === f ? 'on' : '') + '" data-act="rifilter" data-f="' + f + '">' +
+      (f === 'all' ? 'كل القرّاء' : f) + ' <i>' + ar(count(f)) + '</i></button>').join('') +
+    '</div>' +
+    '<div class="list" id="rlist">' + S.reciters.map(r =>
+      '<div class="row ' + (r.id === S.reciterId ? 'playing' : '') + '" role="button" tabindex="0" data-act="pick-rid" data-id="' + r.id +
+        '" data-name="' + r.name.replace(/"/g, '') + '" data-fams="' + reciterFamilies(r).join(' ') + '">' +
       '<span class="medal"><span>' + (r.letter || r.name.charAt(0)) + '</span></span>' +
       '<span class="row-body"><span class="row-title">' + r.name + '</span>' +
-      '<span class="row-sub">' + (r.m.length > 1 ? ar(r.m.length) + ' روايات' : (r.m[0].s.length === 114 ? '١١٤ سورة' : ar(r.m[0].s.length) + ' سورة')) + ' · ' + r.m[0].name.replace(/ - .*/, '') + '</span></span>' +
-      '<span class="row-act">' + IC.chev + '</span></div>').join('') : '<div class="empty"><p>لا يوجد قارئ بهذا الاسم</p></div>') +
+      '<span class="row-sub">' + reciterSub(r) + '</span></span>' +
+      '<span class="row-act">' + IC.chev + '</span></div>').join('') +
+    '<div class="empty" id="rEmpty" style="display:none"><p>لا يوجد قارئ بهذا الاسم</p></div>' +
     '</div></main>';
   const inp = $('#rq');
-  inp.addEventListener('input', () => {
-    const qq = normAr(inp.value);
-    $$('#rlist .row').forEach(r => {
-      const nm = normAr(r.querySelector('.row-title').textContent);
-      r.style.display = (!qq || nm.includes(qq)) ? '' : 'none';
-    });
-  });
+  if (inp) {
+    inp.addEventListener('input', () => { S.q = inp.value; filterReciterRows(); });
+  }
+  filterReciterRows();
 }
 
 function renderFavs() {
@@ -625,6 +669,7 @@ document.addEventListener('click', e => {
     toast('حجم الخط: ' + ar(S.qfs));
   }
   else if (a === 'filter') { S.filter = t.dataset.f; renderSurahs(); }
+  else if (a === 'rifilter') { S.rif = t.dataset.f; renderReciters(); }
   else if (a === 'pick-rid') {
     const id = +t.dataset.id;
     const r = S.reciters.find(x => x.id === id);

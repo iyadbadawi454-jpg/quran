@@ -201,6 +201,7 @@ svg{display:block;width:1.15em;height:1.15em;flex:0 0 auto}
   flex:0 0 auto;padding:7px 14px;border-radius:999px;font-size:13px;
   border:1px solid var(--line);background:var(--card);color:var(--ink-2);transition:all .18s;
 }
+.chip i{font-style:normal;opacity:.55;font-size:12px;margin-inline-start:2px}
 .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
 
 /* ---------- reader ---------- */
