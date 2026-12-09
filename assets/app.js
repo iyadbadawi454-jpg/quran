@@ -42,6 +42,7 @@ const IC = {
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8.5 4.5 4 4.5v13c4.5 0 6.5.5 8 2 1.5-1.5 3.5-2 8-2v-13c-4.5 0-6.5.5-8 2z"/><path d="M12 6.5v13"/></svg>',
   chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
   swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 
@@ -167,9 +168,9 @@ function renderMini() {
   miniEl.innerHTML = '<div class="mini" data-act="open-player">' +
     '<div class="mini-prog"><i id="miniBar" style="width:0%"></i></div>' +
     '<div class="mini-row">' +
-    '<button class="mini-btn" data-act="toggle-play" aria-label="تشغيل/إيقاف">' + (audio.paused ? IC.play : IC.pause) + '</button>' +
+    '<button class="mini-btn" data-act="toggle-play" aria-label="' + (audio.paused ? 'تشغيل' : 'إيقاف') + '">' + (audio.paused ? IC.play : IC.pause) + '</button>' +
     '<div class="mini-txt"><b>سورة ' + surahName(S.curSurah) + '</b><span>' + reciterName() + '</span></div>' +
-    '<button class="mini-btn plain" data-act="open-player" aria-label="المشغل">' + IC.chev + '</button>' +
+    '<button class="mini-btn plain" data-act="open-player" aria-label="فتح المشغل">' + IC.up + '</button>' +
     '</div></div>';
 }
 function updateProgress() {
@@ -178,7 +179,10 @@ function updateProgress() {
   const pct = d ? (audio.currentTime / d) * 100 : 0;
   if (bar) bar.style.width = pct.toFixed(2) + '%';
   const sk = $('#seek'), tc = $('#tCur'), tt = $('#tTot');
-  if (sk && d) { if (!sk.dataset.drag) sk.value = String(Math.round(pct * 10)); }
+  if (sk) {
+    sk.style.setProperty('--p', pct.toFixed(1));
+    if (d && !sk.dataset.drag) sk.value = String(Math.round(pct * 10));
+  }
   if (tc) tc.textContent = fmt(audio.currentTime);
   if (tt) tt.textContent = d ? fmt(d) : '٠:٠٠';
 }
@@ -193,10 +197,11 @@ audio.addEventListener('error', () => {
   if (S.curSurah !== null) toast('تعذر تشغيل التلاوة، تحقق من الاتصال');
 });
 function syncPlayIcons() {
+  const lbl = audio.paused ? 'تشغيل' : 'إيقاف';
   const mini = $('.mini-btn');
-  if (mini) mini.innerHTML = audio.paused ? IC.play : IC.pause;
+  if (mini) { mini.innerHTML = audio.paused ? IC.play : IC.pause; mini.setAttribute('aria-label', lbl); }
   const big = $('#ppPlay');
-  if (big) big.innerHTML = audio.paused ? IC.play : IC.pause;
+  if (big) { big.innerHTML = audio.paused ? IC.play : IC.pause; big.setAttribute('aria-label', lbl); }
   const s = $('#ppStatus');
   if (s && !audio.paused) s.textContent = '';
 }
@@ -228,7 +233,7 @@ function renderPlayerPanel() {
     '<div class="times"><span id="tCur">' + fmt(audio.currentTime) + '</span><span id="tTot">' + (audio.duration ? fmt(audio.duration) : '٠:٠٠') + '</span></div>' +
     '<div class="pctrl">' +
     '<button data-act="prev" aria-label="السابقة">' + IC.prev + '</button>' +
-    '<button class="big" id="ppPlay" data-act="toggle-play" aria-label="تشغيل">' + (audio.paused ? IC.play : IC.pause) + '</button>' +
+    '<button class="big" id="ppPlay" data-act="toggle-play" aria-label="' + (audio.paused ? 'تشغيل' : 'إيقاف') + '">' + (audio.paused ? IC.play : IC.pause) + '</button>' +
     '<button data-act="next" aria-label="التالية">' + IC.next + '</button>' +
     '</div>' +
     '<div class="pp-foot">' +
